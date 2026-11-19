@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login · PersonalCampus</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/auth.css">
+</head>
+<body class="auth-body">
+
+  <div class="auth-page">
+
+    <section class="auth-left">
+      <div class="auth-logo">PersonalCampus</div>
+
+      <div class="auth-welcome">
+        <h1>Bem-vindo (a) ao PersonalCampus!</h1>
+        <p>Aqui você pode organizar seus trabalhos acadêmicos</p>
+      </div>
+    </section>
+
+    <section class="auth-right">
+      <div class="auth-topo">
+        <span>Não tem uma conta?</span>
+        <a class="auth-link" href="/pages/cadastro.html">Registre-se</a>
+      </div>
+
+      <div class="auth-form-area">
+        <h2>Login</h2>
+        <p class="auth-sub">Entre no nosso site!</p>
+
+        <form class="auth-form" id="form-login">
+          <label>E-mail
+            <input name="email" type="email" placeholder="Digite o seu e-mail" required>
+          </label>
+
+          <label>Senha
+            <input name="senha" type="password" placeholder="Digite a sua senha" required>
+          </label>
+
+          <p class="err" id="erro"></p>
+          <button class="btn">Entrar</button>
+        </form>
+      </div>
+    </section>
+
+  </div>
+
+  <footer class="auth-footer">Website Desenvolvido por Aila Moreira e Heloíse Brito</footer>
+
+  <script src="/js/auth.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/pages/login.js"></script>
+</body>
+</html>

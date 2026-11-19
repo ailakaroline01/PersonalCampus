@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cadastro · PersonalCampus</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/auth.css">
+</head>
+<body class="auth-body">
+
+  <div class="auth-page">
+
+    <section class="auth-left">
+      <div class="auth-logo">PersonalCampus</div>
+
+      <div class="auth-welcome">
+        <h1>Bem-vindo (a) ao PersonalCampus!</h1>
+        <p>Aqui você pode organizar seus trabalhos acadêmicos</p>
+      </div>
+    </section>
+
+    <section class="auth-right">
+      <div class="auth-topo">
+        <span>Já possui uma conta?</span>
+        <a class="auth-link" href="/pages/login.html">Entrar</a>
+      </div>
+
+      <div class="auth-form-area">
+        <h2>Cadastre-se</h2>
+        <p class="auth-sub">Seja o nosso novo usuário!</p>
+
+        <form class="auth-form" id="form-cadastro">
+          <label>Nome
+            <input name="nome" placeholder="Digite o seu nome" required>
+          </label>
+
+          <label>Curso
+            <input name="curso" placeholder="Digite o seu curso" required>
+          </label>
+
+          <label>E-mail
+            <input name="email" type="email" placeholder="Digite o seu e-mail" required>
+          </label>
+
+          <label>Senha
+            <input name="senha" type="password" placeholder="Crie a sua senha (mínimo 6 caracteres)" minlength="6" required>
+          </label>
+
+          <p class="err" id="erro"></p>
+          <button class="btn">Cadastre-se</button>
+        </form>
+      </div>
+    </section>
+
+  </div>
+
+  <footer class="auth-footer">Website Desenvolvido por Aila Moreira e Heloíse Brito</footer>
+
+  <script src="/js/auth.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/pages/cadastro.js"></script>
+</body>
+</html>
