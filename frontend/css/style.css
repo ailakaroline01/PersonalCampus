@@ -54,7 +54,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--tx);
-  font: 18px/1.8 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  font: 16px/1.4 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
   min-height: 100%;
   min-height: 100vh;
 }
@@ -260,7 +260,7 @@ main {
 
 /* ===== TÍTULOS E TEXTOS ===== */
 h1 {
-  font-size: 27px;
+  font-size: 23px;
   letter-spacing: -.02em;
 }
 

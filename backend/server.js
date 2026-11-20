@@ -28,6 +28,7 @@ app.use('/api/auth', require('./src/routes/auth.routes'));
 app.use('/api/disciplinas', require('./src/routes/disciplinas.routes'));
 app.use('/api/horarios', require('./src/routes/horarios.routes'));
 app.use('/api/eventos', require('./src/routes/eventos.routes'));
+app.use('/api/perfil', require('./src/routes/perfil.routes'));
 
 app.listen(PORT, () => {
   console.log(`Servidor rodando em http://localhost:${PORT}`);
