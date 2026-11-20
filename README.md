@@ -94,14 +94,77 @@ PersonalCampus/
 
 ## ⚡ Como executar o código
 
-Na raiz do repositório há um arquivo `setup.sh` responsável por automatizar a instalação de todas as dependências necessárias no backend para que o servidor funcione corretamente.
-Para executá-lo, abra o terminal na raiz do projeto e rode os seguintes comandos:
+### Pré-requisitos
+
+Antes de começar, certifique-se de ter instalado na máquina:
+
+- [Git](https://git-scm.com/)
+- [Node.js](https://nodejs.org/) (inclui o `npm`)
+- [PostgreSQL](https://www.postgresql.org/) (com o serviço em execução)
+
+---
+
+### 1. Clonar o repositório
+
+```bash
+git clone -b main https://github.com/ailakaroline01/PersonalCampus.git
+```
+
+### 2. Criar o banco de dados no PostgreSQL
+
+Crie um banco de dados vazio pelo **pgAdmin** ou via terminal (`psql`):
+
+```bash
+psql -U postgres -c "CREATE DATABASE personalcampus;"
+```
+
+### 3. Configurar as variáveis de ambiente
+
+Na primeira execução do script, o arquivo `backend/.env` será gerado automaticamente a partir de `backend/.env.example` (ou crie manualmente copiando o arquivo).
+
+Abra `backend/.env` e preencha com as credenciais do seu PostgreSQL:
+
+```env
+PORT=3000
+DB_HOST=localhost
+DB_PORT=5432
+DB_USER=postgres
+DB_PASSWORD=
+DB_NAME=personalcampus
+JWT_SECRET=
+```
+
+### 4. Instalar dependências, aplicar o schema e iniciar o backend
+
+Na raiz do projeto, execute o script correspondente ao seu sistema operacional:
+
+#### Windows (PowerShell)
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\setup.ps1
+```
+
+#### Linux / macOS
 
 ```bash
 chmod +x setup.sh
 ./setup.sh
 ```
 
-### Desenvolvedores
+> **Nota:** O script instala as dependências do `backend`, aplica automaticamente o `schema.sql` no PostgreSQL (caso o `psql` esteja disponível no terminal) e inicia o servidor.
+> Caso o `psql` não esteja no PATH do sistema, você pode aplicar o schema manualmente pela raiz do projeto:
+> ```bash
+> psql -U postgres -d nome_do_banco -f database/backend/schema.sql
+> ```
+
+### 5. Abrir o Frontend
+
+Com o backend em execução:
+* **Via servidor integrado (se configurado no Express):** acesse `http://localhost:3000/login.html` diretamente no navegador.
+
+---
+
+### Devs responsáveis:
 Aila Karoline Santana Moreira<br>
 Heloíse Vitória Cruz Brito
