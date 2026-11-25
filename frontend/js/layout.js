@@ -11,6 +11,7 @@ const ICONES = {
   out: '<path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/>',
   grad: '<path d="M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5"/>',
   seta: '<path d="M15 6l-6 6 6 6"/>',
+  note: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>',
 };
 const icone = (n) => `<svg class="i" viewBox="0 0 24 24">${ICONES[n]}</svg>`;
 
@@ -21,6 +22,7 @@ const MENU = [
   { id: 'horarios', nome: 'Horários', icone: 'clock' },
   { id: 'calendario', nome: 'Calendário', icone: 'cal' },
   { id: 'eventos', nome: 'Eventos', icone: 'check' },
+  { id: 'notas', nome: 'Notas', icone: 'note' },
 ];
 
 // texto do rodapé: para mudar, altere só aqui

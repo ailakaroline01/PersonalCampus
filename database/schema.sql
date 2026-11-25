@@ -35,3 +35,15 @@ CREATE TABLE eventos (
   hora          TIME,
   concluido     BOOLEAN NOT NULL DEFAULT FALSE
 );
+
+CREATE TABLE IF NOT EXISTS notas (
+  id SERIAL PRIMARY KEY,
+  usuario_id INT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+  disciplina_id INT REFERENCES disciplinas(id) ON DELETE SET NULL,
+  titulo VARCHAR(150) NOT NULL,
+  conteudo TEXT NOT NULL DEFAULT '',
+  cor VARCHAR(10) NOT NULL DEFAULT '#d9d9d9',
+  criado_em TIMESTAMP NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_notas_usuario ON notas (usuario_id);
