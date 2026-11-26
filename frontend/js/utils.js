@@ -2,11 +2,11 @@ const CATEGORIAS = ['Prova', 'Trabalho', 'Entrega', 'Compromisso pessoal', 'Outr
 
 // cor usada quando o evento não tem disciplina
 const COR_CATEGORIA = {
-  'Prova': '#d6336c',
-  'Trabalho': '#e0662b',
-  'Entrega': '#0891b2',
-  'Compromisso pessoal': '#0e9f6e',
-  'Outro': '#6b6b7b',
+  'Prova': '#B488FD',               // lavanda
+  'Trabalho': '#C9D12A',            // lima
+  'Entrega': '#30302E',             // grafite
+  'Compromisso pessoal': '#9BD8B0', // verde suave
+  'Outro': '#C9C6B6',               // cinza neutro
 };
 
 // "2026-11-20" vira "20/11/2026"

@@ -24,9 +24,11 @@ function render() {
     </div>
     ${disciplinas.length
       ? `<div class="g3">${disciplinas.map(cartao).join('')}</div>`
-      : '<div class="card"><p class="mu">Nenhuma disciplina cadastrada ainda.</p></div>'}`;
+      : '<div class="card vazio"><p class="mu">Nenhuma disciplina cadastrada ainda.</p><button class="btn" id="btn-nova-vazio">Cadastrar primeira disciplina</button></div>'}`;
 
   document.getElementById('btn-nova').onclick = () => abrirForm();
+  const btnVazio = document.getElementById('btn-nova-vazio');
+  if (btnVazio) btnVazio.onclick = () => abrirForm();
   conteudo.querySelectorAll('.dc').forEach((el) => {
     el.onclick = () => abrirForm(Number(el.dataset.id));
   });
@@ -40,7 +42,7 @@ function cartao(d) {
 }
 
 function abrirForm(id) {
-  const d = disciplinas.find((x) => x.id === id) || { nome: '', professor: '', cor: '#4338ca' };
+  const d = disciplinas.find((x) => x.id === id) || { nome: '', professor: '', cor: '#B488FD' };
 
   modal.innerHTML = `
     <div class="ov"><form class="mo" id="form-disc">
