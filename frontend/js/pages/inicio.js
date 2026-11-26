@@ -87,14 +87,14 @@ function cartaoProva(prova) {
 
   const n = diasAte(prova.data);
   const destaque = n === 0
-    ? '<span class="big-n" style="font-size:44px">Hoje</span>'
+    ? '<span class="big-n" style="font-size:44px;line-height:1.1">Hoje</span>'
     : `<span class="big-n">${n}</span> <b style="font-size:17px">${n === 1 ? 'dia' : 'dias'}</b>`;
 
   return `<div class="card warn">
     <div class="lbl">Próxima prova</div>
     <div>${destaque}</div>
     ${n > 0 ? '<p style="margin:10px 0 2px">para a prova</p>' : ''}
-    <p class="mu" style="margin:${n > 0 ? '0' : '10px 0 0'} 0 14px">${esc(prova.disciplina_nome || prova.titulo)} · ${formatarData(prova.data)}</p>
+    <p class="mu" style="margin:${n > 0 ? '0 0 16px' : '12px 0 16px'}">${esc(prova.disciplina_nome || prova.titulo)} · ${formatarData(prova.data)}</p>
     <a class="btn dk" href="/pages/calendario.html">Ver no calendário</a>
   </div>`;
 }
