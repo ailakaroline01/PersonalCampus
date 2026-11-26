@@ -50,6 +50,13 @@ organizar atividades que acontecem fora do período regular de aulas.
 - Acesso rápido às funcionalidades principais.
 - Apresentação de informações relevantes para o planejamento da rotina.
 
+### Bloco de notas
+- Exibição de todas as notas criadas pelo usuário.
+- Pode vincular com a disciplina ou não.
+- Pode salvar, salvar e exportar com PDF; cancelar edição e criação.
+- Pode excluir ou editar.
+- Escolher a cor que deseja.
+
 ## ⚙️ Tecnologias utilizadas
 
 | Tecnologia | Aplicação |
