@@ -1,146 +1,302 @@
-/* ===== TELAS DE LOGIN E CADASTRO ===== */
-/* Usado junto com style.css (que traz as cores e o botão .btn) */
+/* ===== TELAS DE LOGIN E CADASTRO · PersonalCampus ===== */
+/* Usado junto com style.css (carregar depois dele). Autocontido: cores próprias. */
 
-/* ----- Estrutura geral ----- */
+/* ----- Base e tokens ----- */
 .auth-body {
+  --grafite: #30302E;
+  --marfim: #FFFEEC;
+  --lima: #C9D12A;
+  --lavanda: #B488FD;
+  --branco: #FFFFFF;
+  --borda: #E5E2D5;
+  --texto-sec: #77766D;
+  --t: .2s ease;
+
+  position: relative; /* referência do rodapé */
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+  background: var(--marfim);
+  color: var(--grafite);
+  font-family: Inter, Manrope, system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
+/* ----- Estrutura: duas áreas ----- */
 .auth-page {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   flex: 1;
 }
 
-.auth-left,
-.auth-right {
+/* ----- Lado esquerdo: apresentação ----- */
+.auth-left {
   display: flex;
   flex-direction: column;
-  flex: 1;
-  padding: 48px 64px;
+  justify-content: center;
+  gap: 44px;
+  padding: 64px clamp(32px, 6vw, 88px);
+  background: var(--grafite);
+  color: var(--marfim);
 }
 
-.auth-left {
-  background: var(--card);
-}
-
-.auth-right {
-  background: var(--bg);
-}
-
-/* ----- Lado esquerdo: boas-vindas ----- */
 .auth-logo {
-  font-size: 26px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 22px;
   font-weight: 700;
+  letter-spacing: -.02em;
+  color: var(--marfim);
+}
+
+/* ícone de formatura em lima */
+.auth-logo::before {
+  content: "";
+  flex: none;
+  width: 30px;
+  height: 30px;
+  background: var(--lima);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 .auth-welcome {
-  margin: auto 0;
-  max-width: 440px;
+  max-width: 460px;
+}
+
+/* traço duplo lima + lavanda: único detalhe decorativo */
+.auth-welcome::before {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 6px;
+  margin-bottom: 28px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--lima) 0 62%, var(--lavanda) 62% 100%);
 }
 
 .auth-welcome h1 {
-  font-size: 40px;
-  font-weight: 500;
-  line-height: 1.15;
-  margin-bottom: 24px;
+  margin-bottom: 18px;
+  font-size: clamp(32px, 3.6vw, 52px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -.03em;
+  color: var(--marfim);
 }
 
 .auth-welcome p {
-  font-size: 20px;
-  line-height: 1.4;
+  max-width: 400px;
+  font-size: 17px;
+  line-height: 1.6;
+  color: rgba(255, 254, 236, .72);
 }
 
 /* ----- Lado direito: link do topo ----- */
+.auth-right {
+  display: flex;
+  flex-direction: column;
+  padding: 28px clamp(24px, 6vw, 72px) 80px; /* espaço de baixo reservado ao rodapé */
+  background: var(--marfim);
+}
+
 .auth-topo {
   display: flex;
   justify-content: flex-end;
   align-items: center;
-  gap: 16px;
-  color: var(--mu);
+  gap: 14px;
+  font-size: 14px;
+  color: var(--texto-sec);
 }
 
 .auth-link {
-  border: 1px solid var(--tx);
+  display: inline-flex;
+  align-items: center;
+  padding: 9px 20px;
+  border: 1.5px solid var(--grafite);
   border-radius: 999px;
-  padding: 10px 20px;
-  color: var(--tx);
-  font-weight: 500;
+  color: var(--grafite);
+  font-size: 14px;
+  font-weight: 600;
+  transition: background var(--t), color var(--t);
+}
+
+.auth-link:hover {
+  background: var(--grafite);
+  color: var(--marfim);
 }
 
 /* ----- Lado direito: formulário ----- */
+/* centralizado na vertical; formulário alto (cadastro) cresce sem cortar */
 .auth-form-area {
-  margin: auto 0;
   width: 100%;
-  max-width: 480px;
+  max-width: 400px;
+  margin: auto;
+  padding: 32px 0;
 }
 
 .auth-form-area h2 {
-  font-size: 28px;
+  margin-bottom: 6px;
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -.025em;
+  color: var(--grafite);
 }
 
 .auth-sub {
-  color: var(--mu);
-  font-size: 18px;
-  margin: 6px 0 28px;
+  margin: 0 0 30px;
+  font-size: 15px;
+  color: var(--texto-sec);
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
 }
 
 .auth-form label {
-  color: var(--tx);
-  font-size: 14px;
-  font-weight: 500;
-  margin-bottom: 16px;
+  margin-bottom: 18px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--grafite);
 }
 
-.auth-form input {
-  height: 52px;
-  margin-top: 8px;
-  padding: 0 24px;
-  border: 1px solid var(--tx);
-  border-radius: 999px;
-  background: transparent;
+.auth-form input,
+.auth-form select,
+.auth-form textarea {
+  margin-top: 7px;
+  padding: 14px 16px;
+  background: var(--branco);
+  color: var(--grafite);
+  border: 1px solid var(--borda);
+  border-radius: 14px;
+  outline: none;
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1.4;
+  transition: border-color var(--t), box-shadow var(--t);
+}
+
+.auth-form input::placeholder,
+.auth-form textarea::placeholder {
+  color: #A19F92;
+  opacity: 1;
+}
+
+.auth-form input:focus,
+.auth-form select:focus,
+.auth-form textarea:focus {
+  border-color: var(--lavanda);
+  box-shadow: 0 0 0 4px rgba(180, 136, 253, .22);
+}
+
+.auth-form .err {
+  min-height: 18px;
+  margin-bottom: 14px;
+  font-size: 13px;
+  color: #B42318;
 }
 
 .auth-form .btn {
-  height: 48px;
-  margin-top: 8px;
-  padding: 0 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 50px;
+  padding: 14px 22px;
+  background: var(--lima);
+  color: var(--grafite);
+  border: 0;
+  border-radius: 999px;
+  font-family: inherit;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background var(--t);
+}
+
+.auth-form .btn:hover {
+  background: #BAC224;
+}
+
+.auth-form .btn:focus-visible,
+.auth-link:focus-visible {
+  outline: 2px solid var(--lavanda);
+  outline-offset: 3px;
 }
 
 /* ----- Rodapé ----- */
+/* fixo na base da área do formulário, sem cortar o conteúdo */
 .auth-footer {
-  padding: 22px 32px;
-  background: var(--bd);
-  font-size: 14px;
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 50%;
+  padding: 20px 24px;
+  text-align: center;
+  font-size: 12.5px;
+  color: #6B6A61;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-body * {
+    transition: none !important;
+  }
 }
 
 /* ===== RESPONSIVO ===== */
-@media (max-width: 820px) {
+/* tablet e celular: apresentação vira uma faixa compacta e o formulário vem logo abaixo */
+@media (max-width: 900px) {
   .auth-page {
-    flex-direction: column;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
   }
 
-  .auth-left,
-  .auth-right {
-    padding: 28px 24px;
+  .auth-left {
+    gap: 22px;
+    padding: 28px 24px 32px;
   }
 
-  .auth-welcome {
-    margin: 32px 0;
+  .auth-welcome::before {
+    margin-bottom: 18px;
   }
 
   .auth-welcome h1 {
+    margin-bottom: 10px;
     font-size: 28px;
   }
 
   .auth-welcome p {
-    font-size: 17px;
+    font-size: 15px;
+  }
+
+  .auth-right {
+    padding: 20px 24px 80px;
   }
 
   .auth-form-area {
-    margin: 32px 0;
+    margin: 0 auto;
+    padding: 24px 0;
+  }
+
+  .auth-footer {
+    right: auto;
+    left: 0;
+    width: 100%;
+  }
+}
+
+@media (max-width: 600px) {
+  .auth-welcome p {
+    display: none;
+  }
+
+  /* o placeholder da senha é longo; evita cortar o aviso de mínimo de 6 caracteres */
+  .auth-form input::placeholder {
+    font-size: 13.5px;
+  }
+
+  .auth-form-area h2 {
+    font-size: 28px;
   }
 }

@@ -25,11 +25,19 @@ const ICO = {
   pdf: ico('<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 14h6M10 17h4"/>'),
   disco: ico('<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>'),
   check: ico('<path d="M5 12l4 4 10-10"/>'),
+  x: ico('<path d="M6 6l12 12M18 6L6 18"/>'),
 };
 
 let notas = [];
 let disciplinas = [];
 let editor = null; // null = lista de notas; objeto = nota aberta no editor
+
+// A cor da nota segue a da disciplina vinculada; sem vínculo, vale a cor própria da nota.
+const corDaDisciplina = (id) => {
+  const d = disciplinas.find((x) => x.id === id);
+  return d && d.cor ? d.cor : null;
+};
+const corDaNota = (n) => (n.disciplina_id && corDaDisciplina(n.disciplina_id)) || n.cor || COR_PADRAO;
 
 montarLayout('notas');
 carregar();
@@ -65,10 +73,10 @@ window.addEventListener('beforeunload', (e) => {
 
 //lista de notas
 function cartao(n, { menu = false, ativo = false, abrir = true } = {}) {
-  return `<div class="nt-card${ativo ? ' on' : ''}" style="--c:${esc(n.cor)}"
+  return `<div class="nt-card${ativo ? ' on' : ''}" style="--c:${esc(corDaNota(n))}"
       ${abrir && n.id ? `data-abrir="${n.id}" tabindex="0" role="button"` : ''}>
     <b class="nt-t">${esc(n.titulo)}</b>
-    <span class="nt-d">${esc(n.disciplina_nome || '-')}</span>
+    <span class="nt-d${n.disciplina_nome ? '' : ' sem'}">${esc(n.disciplina_nome || 'Sem disciplina')}</span>
     <div class="nt-f">
       <span>${formatarData(n.criado_em)}</span>
       ${menu ? `<div class="nt-k">
@@ -86,14 +94,16 @@ function cartao(n, { menu = false, ativo = false, abrir = true } = {}) {
 function renderLista() {
   conteudo.innerHTML = `
     <div class="hd">
-      <div><h1>Notas</h1><p class="sub">Anotações das suas aulas e dos seus estudos.</p></div>
+      <div><h1>Minhas notas</h1><p class="sub">Organize suas ideias e anotações acadêmicas.</p></div>
+      <button class="btn" id="btn-nova">${ICO.mais} Nova nota</button>
     </div>
     ${notas.length
       ? `<div class="nt-grid">${notas.map((n) => cartao(n, { menu: true })).join('')}</div>`
-      : '<div class="card"><p class="mu">Nenhuma nota ainda. Clique em "Adicionar nota" para começar.</p></div>'}
-    <button class="nt-fab" id="btn-nova">${ICO.mais} Adicionar nota</button>`;
+      : `<div class="card vazio vazio-notas"><p class="mu">Nenhuma nota por aqui ainda.</p><button class="btn" id="btn-nova-vazio">${ICO.mais} Criar primeira nota</button></div>`}`;
 
   document.getElementById('btn-nova').onclick = novaNota;
+  const btnVazio = document.getElementById('btn-nova-vazio');
+  if (btnVazio) btnVazio.onclick = novaNota;
 }
 
 // cliques na lista e no menu de três pontinhos
@@ -226,6 +236,7 @@ function sairDoEditor(pergunta) {
 
 function renderEditor() {
   const disc = disciplinas.find((d) => d.id === editor.disciplina_id);
+  const corAtual = corDaNota(editor);
 
   // cartões da esquerda: a nota aberta aparece com o que está sendo editado
   const atual = {
@@ -246,8 +257,8 @@ function renderEditor() {
     : '<div class="nt-vazio">Você ainda não cadastrou disciplinas. Cadastre em <a href="/pages/disciplinas.html">Minhas Disciplinas</a>.</div>';
 
   const swatches = CORES.map((c) =>
-    `<button type="button" class="nt-sw${c.hex === editor.cor ? ' on' : ''}" data-cor="${c.hex}" style="--c:${c.hex}" title="${c.nome}" aria-label="${c.nome}"></button>`).join('');
-  const corCustom = !CORES.some((c) => c.hex === editor.cor);
+    `<button type="button" class="nt-sw${c.hex === corAtual ? ' on' : ''}" data-cor="${c.hex}" style="--c:${c.hex}" title="${c.nome}" aria-label="${c.nome}"></button>`).join('');
+  const corCustom = !CORES.some((c) => c.hex === corAtual);
 
   conteudo.innerHTML = `
     <div class="hd">
@@ -261,7 +272,7 @@ function renderEditor() {
     <div class="nt-ed">
       <div class="nt-side">${lateral}</div>
 
-      <section class="nt-pane" style="--c:${esc(editor.cor)}">
+      <section class="nt-pane" style="--c:${esc(corAtual)}">
         <div class="nt-corpo">
           <input class="nt-titulo" id="nt-titulo" placeholder="Título da nota" maxlength="150" aria-label="Nome da nota">
           <textarea class="nt-texto" id="nt-texto" placeholder="Digite a sua nota aqui" maxlength="${LIMITE_TEXTO}" aria-label="Conteúdo da nota"></textarea>
@@ -275,17 +286,17 @@ function renderEditor() {
           </div>
 
           <div class="nt-pw">
-            <button type="button" class="nt-lk" id="btn-cor"><span class="nt-pt"></span><span>Cor da nota</span></button>
+            <button type="button" class="nt-lk" id="btn-cor"${disc ? ' disabled title="A cor segue a da disciplina vinculada"' : ''}><span class="nt-pt"></span><span>${disc ? 'Cor da disciplina' : 'Cor da nota'}</span></button>
             <div class="nt-pop nt-cores" id="pop-cor" hidden>
               ${swatches}
               <label class="nt-sw nt-custom${corCustom ? ' on' : ''}" title="Cor personalizada">
-                <input type="color" id="nt-cor-custom" value="${esc(editor.cor)}" aria-label="Cor personalizada">
+                <input type="color" id="nt-cor-custom" value="${esc(corAtual)}" aria-label="Cor personalizada">
               </label>
             </div>
           </div>
 
           <div class="nt-acoes">
-            <button type="button" class="nt-b rd" id="btn-descartar">${ICO.lixo} Descartar</button>
+            <button type="button" class="nt-b" id="btn-descartar">${ICO.x} Cancelar</button>
             <button type="button" class="nt-b az" id="btn-salvar-pdf">${ICO.pdf} Salvar e exportar</button>
             <button type="button" class="nt-b vd" id="btn-salvar">${ICO.disco} Salvar</button>
           </div>
@@ -314,6 +325,9 @@ function renderEditor() {
     const botao = e.target.closest('[data-disc]');
     if (!botao) return;
     editor.disciplina_id = botao.dataset.disc ? Number(botao.dataset.disc) : null;
+    // ao vincular, a nota assume a cor da disciplina (ao desvincular, mantém a última cor)
+    const nova = corDaDisciplina(editor.disciplina_id);
+    if (nova) editor.cor = nova;
     render();
   };
 
@@ -333,9 +347,9 @@ function renderEditor() {
     sairDoEditor('Você tem alterações não salvas. Sair mesmo assim?');
   document.getElementById('btn-descartar').onclick = () =>
     sairDoEditor('Descartar as alterações desta nota?');
-  document.getElementById('btn-salvar').onclick = () => salvar();
+  document.getElementById('btn-salvar').onclick = () => salvar({ voltar: true });
   document.getElementById('btn-salvar-pdf').onclick = async () => {
-    const salva = await salvar();
+    const salva = await salvar({ voltar: true });
     if (salva) exportarPDF(salva);
   };
 
@@ -356,7 +370,7 @@ function limparMensagens() {
 }
 
 // Salva (cria ou atualiza). Devolve a nota salva, ou null se deu erro.
-async function salvar() {
+async function salvar({ voltar = false } = {}) {
   limparMensagens();
   const titulo = editor.titulo.trim();
   if (!titulo) {
@@ -368,7 +382,7 @@ async function salvar() {
   const corpo = {
     titulo,
     conteudo: editor.conteudo,
-    cor: editor.cor,
+    cor: corDaNota(editor),
     disciplina_id: editor.disciplina_id,
   };
 
@@ -380,6 +394,12 @@ async function salvar() {
     const i = notas.findIndex((n) => n.id === salva.id);
     if (i >= 0) notas[i] = salva;
     else notas.unshift(salva);
+
+    if (voltar) {
+      editor = null; // volta para a lista de notas
+      render();
+      return salva;
+    }
 
     editor = comOriginal(salva);
     render();
@@ -419,7 +439,7 @@ function exportarPDF(nota) {
 
   const doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
   const LARGURA = 210, ALTURA = 297, MARGEM = 20, UTIL = LARGURA - MARGEM * 2;
-  const [r, g, b] = hexParaRgb(nota.cor);
+  const [r, g, b] = hexParaRgb(corDaNota(nota));
 
   // faixa com a cor da nota
   doc.setFillColor(r, g, b);

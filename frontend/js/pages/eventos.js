@@ -71,12 +71,13 @@ function item(e) {
     e.disciplina_nome,
   ].filter(Boolean).map(esc).join(' · ');
 
+  const descricao = (e.descricao || '').trim();
   const marca = '<svg class="i" viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg>';
 
   return `<div class="it">
     <button class="ck${e.concluido ? ' on' : ''}" data-concluir="${e.id}" title="Marcar como concluído">${e.concluido ? marca : ''}</button>
     <span class="dot" style="background:${esc(corDoEvento(e))}"></span>
-    <div class="g${e.concluido ? ' dn' : ''}"><b>${esc(e.titulo)}</b><br><small>${detalhes}</small></div>
+    <div class="g${e.concluido ? ' dn' : ''}"><b>${esc(e.titulo)}</b><br><small>${detalhes}</small>${descricao ? `<p class="ev-desc" title="${esc(descricao)}">${esc(descricao)}</p>` : ''}</div>
     <button class="btn gh" data-editar="${e.id}">Editar</button>
   </div>`;
 }
