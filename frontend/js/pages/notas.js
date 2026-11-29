@@ -26,11 +26,74 @@ const ICO = {
   disco: ico('<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>'),
   check: ico('<path d="M5 12l4 4 10-10"/>'),
   x: ico('<path d="M6 6l12 12M18 6L6 18"/>'),
+  negrito: ico('<path d="M7 5h6a3.5 3.5 0 010 7H7zM7 12h7a3.5 3.5 0 010 7H7z"/>'),
+  italico: ico('<path d="M10 5h8M6 19h8M14 5l-4 14"/>'),
+  tachado: ico('<path d="M5 12h14M16 7a4 3 0 00-4-2c-2.5 0-4 1.2-4 3M8 17a4 3 0 004 2c2.5 0 4-1.2 4-3"/>'),
+  numerada: ico('<path d="M10 6h10M10 12h10M10 18h10M4 5h1.5v4M4 9h3M4 14.5a1.5 1.5 0 013 .5L4 19h3"/>'),
+  marcadores: ico('<path d="M10 6h10M10 12h10M10 18h10"/><circle cx="5" cy="6" r="1"/><circle cx="5" cy="12" r="1"/><circle cx="5" cy="18" r="1"/>'),
+  desfazer: ico('<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/>'),
+  refazer: ico('<path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/>'),
 };
+
+const FERRAMENTAS = [
+  { cmd: 'bold', nome: 'Negrito (Ctrl+B)', icone: 'negrito', estado: true },
+  { cmd: 'italic', nome: 'Itálico (Ctrl+I)', icone: 'italico', estado: true },
+  { cmd: 'strikeThrough', nome: 'Tachado', icone: 'tachado', estado: true },
+  { sep: true },
+  { cmd: 'insertOrderedList', nome: 'Lista numerada', icone: 'numerada', estado: true },
+  { cmd: 'insertUnorderedList', nome: 'Lista com marcadores', icone: 'marcadores', estado: true },
+  { sep: true },
+  { cmd: 'undo', nome: 'Desfazer (Ctrl+Z)', icone: 'desfazer' },
+  { cmd: 'redo', nome: 'Refazer (Ctrl+Y)', icone: 'refazer' },
+];
+
+const TAGS_PERMITIDAS = {
+  B: 'b', STRONG: 'b', I: 'i', EM: 'i', S: 's', STRIKE: 's', DEL: 's',
+  OL: 'ol', UL: 'ul', LI: 'li', BR: 'br', DIV: 'div', P: 'div',
+};
+
+function limparNo(origem, destino) {
+  origem.childNodes.forEach((no) => {
+    if (no.nodeType === Node.TEXT_NODE) {
+      destino.appendChild(document.createTextNode(no.nodeValue));
+      return;
+    }
+    if (no.nodeType !== Node.ELEMENT_NODE) return;
+    if (['SCRIPT', 'STYLE', 'TEMPLATE'].includes(no.tagName)) return;
+    const tag = TAGS_PERMITIDAS[no.tagName];
+    if (!tag) {
+      limparNo(no, destino);
+      return;
+    }
+    const novo = document.createElement(tag);
+    destino.appendChild(novo);
+    if (tag !== 'br') limparNo(no, novo);
+  });
+}
+
+function sanitizarHTML(html) {
+  const doc = new DOMParser().parseFromString(String(html || ''), 'text/html');
+  const saida = document.createElement('div');
+  limparNo(doc.body, saida);
+  return saida.innerHTML;
+}
+
+const temFormatacao = (s) => /<\/?(b|strong|i|em|s|strike|del|ol|ul|li|br|div|p)(\s[^>]*)?>/i.test(s || '');
+
+function paraHTML(conteudo) {
+  if (!conteudo) return '';
+  if (temFormatacao(conteudo) && !conteudo.includes('\n')) return sanitizarHTML(conteudo);
+  return sanitizarHTML(esc(conteudo).replace(/\n/g, '<br>'));
+}
+
+function conteudoVazio(el) {
+  return !el.textContent.trim() && !el.querySelector('li');
+}
 
 let notas = [];
 let disciplinas = [];
 let editor = null; // null = lista de notas; objeto = nota aberta no editor
+let filtro = 'todas';
 
 // A cor da nota segue a da disciplina vinculada; sem vínculo, vale a cor própria da nota.
 const corDaDisciplina = (id) => {
@@ -61,7 +124,7 @@ const snap = (e) => JSON.stringify([e.titulo, e.conteudo, e.cor, e.disciplina_id
 const sujo = () => !!editor && snap(editor) !== editor.original;
 
 function comOriginal(nota) {
-  const e = { ...nota };
+  const e = { ...nota, conteudo: paraHTML(nota.conteudo) };
   e.original = snap(e);
   return e;
 }
@@ -91,19 +154,58 @@ function cartao(n, { menu = false, ativo = false, abrir = true } = {}) {
   </div>`;
 }
 
+const passaNoFiltro = (n) => {
+  if (filtro === 'todas') return true;
+  if (filtro === 'sem') return !n.disciplina_id;
+  return n.disciplina_id === filtro;
+};
+
+function barraFiltros() {
+  const total = (f) => notas.filter((n) => (f === 'sem' ? !n.disciplina_id : n.disciplina_id === f)).length;
+  const chip = (valor, rotulo, qtd, cor) =>
+    `<button type="button" class="nt-fil${filtro === valor ? ' on' : ''}" data-filtro="${valor}" aria-pressed="${filtro === valor}">
+      ${cor ? `<span class="dot" style="background:${esc(cor)}"></span>` : ''}${esc(rotulo)}<span class="nt-qtd">${qtd}</span>
+    </button>`;
+
+  return `<div class="nt-filtros" role="group" aria-label="Filtrar notas">
+    ${chip('todas', 'Todas', notas.length)}
+    ${chip('sem', 'Sem disciplina', total('sem'))}
+    ${disciplinas.map((d) => chip(d.id, d.nome, total(d.id), d.cor)).join('')}
+  </div>`;
+}
+
 function renderLista() {
+  if (filtro !== 'todas' && filtro !== 'sem' && !disciplinas.some((d) => d.id === filtro)) filtro = 'todas';
+  const visiveis = notas.filter(passaNoFiltro);
+
+  let corpo;
+  if (!notas.length) {
+    corpo = `<div class="card vazio vazio-notas"><p class="mu">Nenhuma nota por aqui ainda.</p><button class="btn" id="btn-nova-vazio">${ICO.mais} Criar primeira nota</button></div>`;
+  } else if (!visiveis.length) {
+    corpo = `${barraFiltros()}<div class="card vazio vazio-notas"><p class="mu">Nenhuma nota encontrada para este filtro.</p><button class="btn gh" id="btn-limpar-filtro">Ver todas as notas</button></div>`;
+  } else {
+    corpo = `${barraFiltros()}<div class="nt-grid">${visiveis.map((n) => cartao(n, { menu: true })).join('')}</div>`;
+  }
+
   conteudo.innerHTML = `
     <div class="hd">
       <div><h1>Minhas notas</h1><p class="sub">Organize suas ideias e anotações acadêmicas.</p></div>
       <button class="btn" id="btn-nova">${ICO.mais} Nova nota</button>
     </div>
-    ${notas.length
-      ? `<div class="nt-grid">${notas.map((n) => cartao(n, { menu: true })).join('')}</div>`
-      : `<div class="card vazio vazio-notas"><p class="mu">Nenhuma nota por aqui ainda.</p><button class="btn" id="btn-nova-vazio">${ICO.mais} Criar primeira nota</button></div>`}`;
+    ${corpo}`;
 
   document.getElementById('btn-nova').onclick = novaNota;
   const btnVazio = document.getElementById('btn-nova-vazio');
   if (btnVazio) btnVazio.onclick = novaNota;
+  const btnLimpar = document.getElementById('btn-limpar-filtro');
+  if (btnLimpar) btnLimpar.onclick = () => { filtro = 'todas'; render(); };
+  conteudo.querySelectorAll('[data-filtro]').forEach((b) => {
+    b.onclick = () => {
+      const v = b.dataset.filtro;
+      filtro = v === 'todas' || v === 'sem' ? v : Number(v);
+      render();
+    };
+  });
 }
 
 // cliques na lista e no menu de três pontinhos
@@ -275,7 +377,12 @@ function renderEditor() {
       <section class="nt-pane" style="--c:${esc(corAtual)}">
         <div class="nt-corpo">
           <input class="nt-titulo" id="nt-titulo" placeholder="Título da nota" maxlength="150" aria-label="Nome da nota">
-          <textarea class="nt-texto" id="nt-texto" placeholder="Digite a sua nota aqui" maxlength="${LIMITE_TEXTO}" aria-label="Conteúdo da nota"></textarea>
+          <div class="nt-ferr" role="toolbar" aria-label="Formatação do texto">
+            ${FERRAMENTAS.map((f) => (f.sep
+              ? '<span class="nt-sep"></span>'
+              : `<button type="button" class="nt-fb" data-cmd="${f.cmd}" title="${f.nome}" aria-label="${f.nome}"${f.estado ? ' aria-pressed="false"' : ''}>${ICO[f.icone]}</button>`)).join('')}
+          </div>
+          <div class="nt-texto" id="nt-texto" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="Digite a sua nota aqui" aria-label="Conteúdo da nota"></div>
         </div>
         <div class="nt-msgs"><p class="err" id="erro-nota"></p><span class="nt-ok" id="ok-nota"></span></div>
 
@@ -307,7 +414,10 @@ function renderEditor() {
   const campoTitulo = document.getElementById('nt-titulo');
   const campoTexto = document.getElementById('nt-texto');
   campoTitulo.value = editor.titulo;
-  campoTexto.value = editor.conteudo;
+  campoTexto.innerHTML = editor.conteudo;
+  campoTexto.classList.toggle('vazio', conteudoVazio(campoTexto));
+  document.execCommand('defaultParagraphSeparator', false, 'div');
+  document.execCommand('styleWithCSS', false, false);
 
   campoTitulo.oninput = () => {
     editor.titulo = campoTitulo.value;
@@ -316,8 +426,31 @@ function renderEditor() {
     if (t) t.textContent = editor.titulo.trim() || 'Sem título';
   };
   campoTexto.oninput = () => {
-    editor.conteudo = campoTexto.value;
+    const vazio = conteudoVazio(campoTexto);
+    campoTexto.classList.toggle('vazio', vazio);
+    editor.conteudo = vazio ? '' : sanitizarHTML(campoTexto.innerHTML);
     limparMensagens();
+    atualizarFerramentas();
+  };
+  campoTexto.onpaste = (e) => {
+    e.preventDefault();
+    const texto = (e.clipboardData || window.clipboardData).getData('text/plain');
+    document.execCommand('insertText', false, texto);
+  };
+  campoTexto.onkeyup = atualizarFerramentas;
+  campoTexto.onmouseup = atualizarFerramentas;
+  campoTexto.onfocus = atualizarFerramentas;
+
+  const barraFerr = conteudo.querySelector('.nt-ferr');
+  barraFerr.onmousedown = (e) => {
+    if (e.target.closest('[data-cmd]')) e.preventDefault();
+  };
+  barraFerr.onclick = (e) => {
+    const botao = e.target.closest('[data-cmd]');
+    if (!botao) return;
+    if (document.activeElement !== campoTexto) campoTexto.focus();
+    document.execCommand(botao.dataset.cmd, false, null);
+    campoTexto.oninput();
   };
 
   document.getElementById('btn-vinc').onclick = () => alternarPopover(document.getElementById('pop-vinc'));
@@ -362,6 +495,15 @@ function renderEditor() {
   };
 }
 
+function atualizarFerramentas() {
+  conteudo.querySelectorAll('.nt-fb[aria-pressed]').forEach((b) => {
+    let ativo = false;
+    try { ativo = document.queryCommandState(b.dataset.cmd); } catch (erro) { ativo = false; }
+    b.classList.toggle('on', ativo);
+    b.setAttribute('aria-pressed', String(ativo));
+  });
+}
+
 function limparMensagens() {
   const erro = document.getElementById('erro-nota');
   const ok = document.getElementById('ok-nota');
@@ -376,6 +518,10 @@ async function salvar({ voltar = false } = {}) {
   if (!titulo) {
     document.getElementById('erro-nota').textContent = 'Dê um nome à nota antes de salvar.';
     document.getElementById('nt-titulo').focus();
+    return null;
+  }
+  if (editor.conteudo.length > LIMITE_TEXTO) {
+    document.getElementById('erro-nota').textContent = 'A nota ficou grande demais. Reduza o texto ou a formatação antes de salvar.';
     return null;
   }
 
@@ -431,6 +577,62 @@ function hexParaRgb(hex) {
   return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : [217, 217, 217];
 }
 
+function blocosDoConteudo(conteudo) {
+  const raiz = document.createElement('div');
+  raiz.innerHTML = paraHTML(conteudo);
+  const blocos = [];
+  let atual = null;
+  const novo = (prefixo, nivel) => {
+    atual = { prefixo, nivel, trechos: [] };
+    blocos.push(atual);
+  };
+
+  const percorrer = (no, estilo, nivel) => {
+    no.childNodes.forEach((filho) => {
+      if (filho.nodeType === Node.TEXT_NODE) {
+        if (!atual && !filho.nodeValue.trim()) return;
+        if (!atual) novo('', nivel);
+        atual.trechos.push({ texto: filho.nodeValue, ...estilo });
+        return;
+      }
+      if (filho.nodeType !== Node.ELEMENT_NODE) return;
+      const tag = filho.tagName;
+
+      if (tag === 'BR') {
+        if (!atual) novo('', nivel);
+        atual = null;
+        return;
+      }
+      if (tag === 'OL' || tag === 'UL') {
+        atual = null;
+        let n = 0;
+        Array.from(filho.children).forEach((li) => {
+          if (li.tagName !== 'LI') return;
+          n++;
+          novo(tag === 'OL' ? `${n}.` : '•', nivel + 1);
+          percorrer(li, estilo, nivel + 1);
+          atual = null;
+        });
+        return;
+      }
+      if (tag === 'DIV' || tag === 'LI') {
+        if (atual && atual.trechos.length) atual = null;
+        percorrer(filho, estilo, nivel);
+        atual = null;
+        return;
+      }
+      percorrer(filho, {
+        b: estilo.b || tag === 'B',
+        i: estilo.i || tag === 'I',
+        s: estilo.s || tag === 'S',
+      }, nivel);
+    });
+  };
+
+  percorrer(raiz, {}, 0);
+  return blocos;
+}
+
 function exportarPDF(nota) {
   if (!window.jspdf) {
     alert('Não foi possível carregar o gerador de PDF. Verifique sua conexão com a internet e tente de novo.');
@@ -473,12 +675,69 @@ function exportarPDF(nota) {
   // texto da nota, quebrando linhas e páginas
   doc.setFontSize(11.5);
   doc.setTextColor(26, 26, 46);
-  const texto = limparPDF(nota.conteudo) || '(nota sem conteúdo)';
-  for (const linha of doc.splitTextToSize(texto, UTIL)) {
-    if (y > ALTURA - 22) { doc.addPage(); y = 22; }
-    doc.text(linha, MARGEM, y);
-    y += 6;
+  doc.setDrawColor(26, 26, 46);
+  doc.setLineWidth(0.25);
+  const blocos = blocosDoConteudo(nota.conteudo);
+  if (!blocos.some((b) => b.prefixo || b.trechos.some((t) => t.texto.trim()))) {
+    blocos.splice(0, blocos.length, { prefixo: '', nivel: 0, trechos: [{ texto: '(nota sem conteúdo)' }] });
   }
+
+  const ALTURA_LINHA = 6;
+  const novaLinha = () => {
+    y += ALTURA_LINHA;
+    if (y > ALTURA - 22) { doc.addPage(); y = 22; }
+  };
+  const fonte = (t) => doc.setFont('helvetica', t.b && t.i ? 'bolditalic' : t.b ? 'bold' : t.i ? 'italic' : 'normal');
+
+  for (const bloco of blocos) {
+    if (y > ALTURA - 22) { doc.addPage(); y = 22; }
+    const recuo = MARGEM + Math.max(0, bloco.nivel - 1) * 7;
+    const inicio = bloco.nivel ? recuo + 7 : recuo;
+    const limite = LARGURA - MARGEM;
+
+    if (bloco.prefixo === '•') {
+      doc.setFillColor(26, 26, 46);
+      doc.circle(recuo + 2, y - 1.3, 0.75, 'F');
+    } else if (bloco.prefixo) {
+      doc.setFont('helvetica', 'normal');
+      doc.text(bloco.prefixo, recuo, y);
+    }
+
+    let x = inicio;
+    for (const trecho of bloco.trechos) {
+      fonte(trecho);
+      const partes = limparPDF(trecho.texto).replace(/\n/g, ' ').split(/(\s+)/).filter(Boolean);
+      for (let parte of partes) {
+        const espaco = !parte.trim();
+        if (espaco) {
+          if (x === inicio) continue;
+          parte = ' ';
+        }
+        let largura = doc.getTextWidth(parte);
+        if (!espaco && x + largura > limite && x > inicio) {
+          novaLinha();
+          x = inicio;
+        }
+        while (!espaco && largura > limite - inicio) {
+          let corte = parte.length - 1;
+          while (corte > 1 && doc.getTextWidth(parte.slice(0, corte)) > limite - x) corte--;
+          const pedaco = parte.slice(0, corte);
+          doc.text(pedaco, x, y);
+          if (trecho.s) doc.line(x, y - 1.3, x + doc.getTextWidth(pedaco), y - 1.3);
+          novaLinha();
+          x = inicio;
+          parte = parte.slice(corte);
+          largura = doc.getTextWidth(parte);
+        }
+        if (espaco && x + largura > limite) continue;
+        doc.text(parte, x, y);
+        if (trecho.s) doc.line(x, y - 1.3, x + largura, y - 1.3);
+        x += largura;
+      }
+    }
+    novaLinha();
+  }
+  doc.setFont('helvetica', 'normal');
 
   // rodapé em todas as páginas
   const total = doc.getNumberOfPages();

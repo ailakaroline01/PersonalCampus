@@ -12,6 +12,8 @@ const ICONES = {
   grad: '<path d="M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5"/>',
   seta: '<path d="M15 6l-6 6 6 6"/>',
   note: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>',
 };
 const icone = (n) => `<svg class="i" viewBox="0 0 24 24">${ICONES[n]}</svg>`;
 
@@ -28,6 +30,14 @@ const MENU = [
 // texto do rodapé: para mudar, altere só aqui
 const CREDITOS = 'Website desenvolvido por Aila Moreira e Heloíse Brito';
 const CHAVE_MENU = 'pc_menu_recolhido';
+
+const SOBRE = {
+  projeto: 'PersonalCampus',
+  instituicao: 'Universidade Federal do Amazonas (UFAM)',
+  faculdade: 'Instituto de Ciências Exatas e Tecnologia (ICET)',
+  curso: 'Engenharia de Software',
+  desenvolvedoras: ['Aila Karoline Santana Moreira', 'Heloíse Vitória Cruz Brito', 'Karen Vitória Rodrigues Pereira'],
+};
 
 function montarLayout(ativa) {
   const lay = document.querySelector('.lay');
@@ -54,12 +64,18 @@ function montarLayout(ativa) {
       : link(m.id, m.nome, m.icone)).join('')}
     <div class="side-fim">
       ${link('perfil', 'Meu perfil', 'user')}
+      <a class="nv" id="btn-sobre" href="#" title="Sobre nós">${icone('info')}<span class="txt">Sobre nós</span></a>
       <a class="nv" id="btn-sair" href="#" title="Sair">${icone('out')}<span class="txt">Sair</span></a>
     </div>`;
 
   document.getElementById('btn-recolher').onclick = () => {
     const recolhido = lay.classList.toggle('recolhido');
     localStorage.setItem(CHAVE_MENU, recolhido ? '1' : '0');
+  };
+
+  document.getElementById('btn-sobre').onclick = (e) => {
+    e.preventDefault();
+    abrirSobre();
   };
 
   document.getElementById('btn-sair').onclick = (e) => {
@@ -69,4 +85,51 @@ function montarLayout(ativa) {
 
   // rodapé, no fim de todas as páginas internas
   document.querySelector('.app').insertAdjacentHTML('beforeend', `<div class="ft">${CREDITOS}</div>`);
+}
+
+function abrirSobre() {
+  fecharSobre();
+  const item = (rotulo, valor) => `<div class="sb-it"><span>${rotulo}</span><b>${esc(valor)}</b></div>`;
+
+  document.body.insertAdjacentHTML('beforeend', `
+    <div class="ov" id="sobre-nos">
+      <div class="mo sb" role="dialog" aria-modal="true" aria-labelledby="sobre-titulo">
+        <div class="sb-topo">
+          <span class="lg">${icone('grad')}</span>
+          <div>
+            <h3 id="sobre-titulo">Sobre nós</h3>
+            <p class="sub">Conheça o projeto e quem o desenvolveu.</p>
+          </div>
+          <button type="button" class="sb-x" id="sobre-fechar" title="Fechar" aria-label="Fechar">${icone('x')}</button>
+        </div>
+        <div class="sb-lista">
+          ${item('Projeto', SOBRE.projeto)}
+          ${item('Instituição de ensino', SOBRE.instituicao)}
+          ${item('Faculdade', SOBRE.faculdade)}
+          ${item('Curso', SOBRE.curso)}
+        </div>
+        <div class="sb-devs">
+          <span>Alunas desenvolvedoras</span>
+          <ul>${SOBRE.desenvolvedoras.map((n) => `<li>${icone('user')}${esc(n)}</li>`).join('')}</ul>
+        </div>
+        <div class="acts"><button type="button" class="btn" id="sobre-ok">Fechar</button></div>
+      </div>
+    </div>`);
+
+  const ov = document.getElementById('sobre-nos');
+  ov.onclick = (e) => { if (e.target === ov) fecharSobre(); };
+  document.getElementById('sobre-fechar').onclick = fecharSobre;
+  document.getElementById('sobre-ok').onclick = fecharSobre;
+  document.addEventListener('keydown', escSobre);
+  document.getElementById('sobre-ok').focus();
+}
+
+function escSobre(e) {
+  if (e.key === 'Escape') fecharSobre();
+}
+
+function fecharSobre() {
+  const ov = document.getElementById('sobre-nos');
+  if (ov) ov.remove();
+  document.removeEventListener('keydown', escSobre);
 }

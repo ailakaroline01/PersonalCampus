@@ -7,9 +7,32 @@ const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sáb
 const DIAS_GRADE = [1, 2, 3, 4, 5, 6]; // segunda a sábado
 let horarios = [];
 let disciplinas = [];
+let diaAtual = new Date().getDay();
 
 montarLayout('horarios');
 carregar();
+
+setInterval(verificarDia, 60000);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) verificarDia();
+});
+
+function verificarDia() {
+  const dia = new Date().getDay();
+  if (dia === diaAtual) return;
+  diaAtual = dia;
+  marcarHoje();
+}
+
+function marcarHoje() {
+  conteudo.querySelectorAll('.wk > [data-dia]').forEach((el) => {
+    const ehHoje = Number(el.dataset.dia) === diaAtual;
+    el.classList.toggle('hoje', ehHoje);
+    const tag = el.querySelector('.tag-hoje');
+    if (ehHoje && !tag) el.querySelector('h3').insertAdjacentHTML('beforeend', '<span class="tag-hoje">Hoje</span>');
+    if (!ehHoje && tag) tag.remove();
+  });
+}
 
 async function carregar() {
   try {
@@ -34,6 +57,12 @@ function render() {
     </div>
     <div class="card"><div class="wk">${DIAS_GRADE.map(coluna).join('')}</div></div>`;
 
+  marcarHoje();
+  const grade = conteudo.querySelector('.wk');
+  const colunaHoje = grade.querySelector('.hoje');
+  if (colunaHoje && grade.scrollWidth > grade.clientWidth) {
+    grade.scrollLeft = colunaHoje.getBoundingClientRect().left - grade.getBoundingClientRect().left;
+  }
   document.getElementById('btn-novo').onclick = () => abrirForm();
   conteudo.querySelectorAll('.cl').forEach((el) => {
     el.onclick = () => abrirForm(Number(el.dataset.id));
@@ -42,7 +71,7 @@ function render() {
 
 function coluna(dia) {
   const aulas = horarios.filter((h) => h.dia_semana === dia);
-  return `<div><h3>${DIAS[dia]}</h3>${aulas.map(bloco).join('') || '<span class="mu">—</span>'}</div>`;
+  return `<div data-dia="${dia}"><h3>${DIAS[dia]}</h3>${aulas.map(bloco).join('') || '<span class="mu">—</span>'}</div>`;
 }
 
 function bloco(h) {

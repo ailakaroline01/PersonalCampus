@@ -10,6 +10,60 @@ body .btn .i {
 }
 
 /* ---------- Lista de cartões ---------- */
+.nt-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.nt-fil {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 7px 8px 7px 14px;
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  background: var(--branco);
+  color: var(--grafite);
+  font: 500 12.5px Inter, system-ui, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--t), border-color var(--t), color var(--t);
+}
+
+.nt-fil:hover {
+  background: var(--bege);
+}
+
+.nt-fil.on {
+  background: var(--grafite);
+  border-color: var(--grafite);
+  color: var(--marfim);
+}
+
+.nt-fil .dot {
+  width: 9px;
+  height: 9px;
+  box-shadow: inset 0 0 0 1px rgba(48, 48, 46, .15);
+}
+
+.nt-qtd {
+  min-width: 22px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--bege);
+  color: var(--texto-sec);
+  font-size: 11px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.nt-fil.on .nt-qtd {
+  background: var(--lima);
+  color: var(--grafite);
+}
+
 .nt-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -261,6 +315,101 @@ body .nt-texto:focus {
 
 body .nt-titulo:focus {
   border-bottom-color: var(--lavanda);
+}
+
+.nt-ferr {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+  max-width: 100%;
+  margin-bottom: -6px;
+  padding: 4px;
+  border: 1px solid var(--borda);
+  border-radius: 14px;
+  background: var(--bege);
+}
+
+.nt-fb {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--grafite);
+  cursor: pointer;
+  transition: background var(--t), color var(--t);
+}
+
+.nt-fb:hover {
+  background: #ECE9D9;
+}
+
+.nt-fb.on {
+  background: var(--lavanda-suave);
+  color: var(--lavanda-texto);
+}
+
+.nt-fb .i {
+  width: 17px;
+  height: 17px;
+  stroke-width: 2;
+}
+
+.nt-sep {
+  width: 1px;
+  height: 20px;
+  margin: 0 4px;
+  background: var(--borda);
+}
+
+.nt-texto {
+  position: relative;
+  overflow-wrap: anywhere;
+  cursor: text;
+}
+
+.nt-texto.vazio::before {
+  content: attr(data-placeholder);
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: #A19F92;
+  pointer-events: none;
+}
+
+.nt-texto ol,
+.nt-texto ul {
+  margin: 4px 0;
+  padding-left: 26px;
+}
+
+.nt-texto ol {
+  list-style: decimal;
+}
+
+.nt-texto ul {
+  list-style: disc;
+}
+
+.nt-texto li {
+  padding-left: 2px;
+}
+
+.nt-texto b {
+  font-weight: 700;
+}
+
+.nt-texto i {
+  font-style: italic;
+}
+
+.nt-texto s {
+  text-decoration: line-through;
 }
 
 .nt-titulo::placeholder,
@@ -540,6 +689,26 @@ body .card.vazio-notas::before {
 @media (max-width: 520px) {
   .nt-grid {
     grid-template-columns: 1fr;
+  }
+
+  .nt-filtros {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: thin;
+  }
+
+  .nt-fil {
+    flex: none;
+  }
+
+  .nt-fb {
+    width: 32px;
+    height: 32px;
+  }
+
+  .nt-sep {
+    margin: 0 2px;
   }
 
   .nt-bar {

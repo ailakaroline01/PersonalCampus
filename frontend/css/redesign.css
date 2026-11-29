@@ -808,6 +808,41 @@ body .wk .mu {
   color: #8E8C7E;
 }
 
+body .wk > div.hoje {
+  padding: 10px 12px 2px;
+  border-radius: 16px;
+  background: var(--lima-suave);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lima) 55%, transparent);
+}
+
+body .wk > div.hoje,
+body .wk > div.hoje + div {
+  border-left-color: transparent;
+}
+
+body .wk > div.hoje h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom-color: color-mix(in srgb, var(--lima) 60%, transparent);
+}
+
+body .wk .tag-hoje {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--lima);
+  color: var(--grafite);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+body .wk > div.hoje .mu {
+  border-color: color-mix(in srgb, var(--lima) 55%, transparent);
+  background: color-mix(in srgb, var(--branco) 60%, transparent);
+}
+
 /* botão principal do cabeçalho de página (+ Novo horário etc.) */
 body .hd .btn {
   padding: 11px 20px;
@@ -823,6 +858,117 @@ body .mo h3 {
 
 body .mo label {
   color: #55544F;
+}
+
+body .mo.sb {
+  max-width: 460px;
+}
+
+body .sb-topo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+body .sb-topo h3 {
+  margin: 0 0 2px;
+}
+
+body .sb-topo .sub {
+  margin: 0;
+}
+
+body .sb-x {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  margin-left: auto;
+  align-self: flex-start;
+  padding: 0;
+  border: 1px solid var(--borda);
+  border-radius: 50%;
+  background: var(--branco);
+  color: var(--grafite);
+  cursor: pointer;
+  transition: background var(--t);
+}
+
+body .sb-x:hover {
+  background: var(--bege);
+}
+
+body .sb-x .i {
+  width: 16px;
+  height: 16px;
+}
+
+body .sb-lista {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+body .sb-it {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 14px;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-item);
+  background: var(--bege);
+}
+
+body .sb-it span,
+body .sb-devs > span {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--texto-sec);
+}
+
+body .sb-it b {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--grafite);
+}
+
+body .sb-devs {
+  margin-bottom: 18px;
+}
+
+body .sb-devs ul {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+body .sb-devs li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--raio-item);
+  background: var(--lavanda-suave);
+  color: var(--lavanda-texto);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+body .sb-devs li .i {
+  width: 18px;
+  height: 18px;
+}
+
+@media (max-width: 480px) {
+  body .sb-topo .lg {
+    display: none;
+  }
 }
 
 /* Calendário */
