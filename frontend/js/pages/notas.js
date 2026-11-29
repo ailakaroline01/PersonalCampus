@@ -161,16 +161,13 @@ const passaNoFiltro = (n) => {
 };
 
 function barraFiltros() {
-  const total = (f) => notas.filter((n) => (f === 'sem' ? !n.disciplina_id : n.disciplina_id === f)).length;
-  const chip = (valor, rotulo, qtd, cor) =>
-    `<button type="button" class="nt-fil${filtro === valor ? ' on' : ''}" data-filtro="${valor}" aria-pressed="${filtro === valor}">
-      ${cor ? `<span class="dot" style="background:${esc(cor)}"></span>` : ''}${esc(rotulo)}<span class="nt-qtd">${qtd}</span>
-    </button>`;
+  const chip = (valor, rotulo) =>
+    `<button class="chip${filtro === valor ? ' on' : ''}" data-filtro="${valor}">${esc(rotulo)}</button>`;
 
-  return `<div class="nt-filtros" role="group" aria-label="Filtrar notas">
-    ${chip('todas', 'Todas', notas.length)}
-    ${chip('sem', 'Sem disciplina', total('sem'))}
-    ${disciplinas.map((d) => chip(d.id, d.nome, total(d.id), d.cor)).join('')}
+  return `<div class="tab">
+    ${chip('todas', 'Todas')}
+    ${chip('sem', 'Sem disciplina')}
+    ${disciplinas.map((d) => chip(d.id, d.nome)).join('')}
   </div>`;
 }
 
@@ -376,11 +373,13 @@ function renderEditor() {
 
       <section class="nt-pane" style="--c:${esc(corAtual)}">
         <div class="nt-corpo">
-          <input class="nt-titulo" id="nt-titulo" placeholder="Título da nota" maxlength="150" aria-label="Nome da nota">
-          <div class="nt-ferr" role="toolbar" aria-label="Formatação do texto">
-            ${FERRAMENTAS.map((f) => (f.sep
-              ? '<span class="nt-sep"></span>'
-              : `<button type="button" class="nt-fb" data-cmd="${f.cmd}" title="${f.nome}" aria-label="${f.nome}"${f.estado ? ' aria-pressed="false"' : ''}>${ICO[f.icone]}</button>`)).join('')}
+          <div class="nt-cab">
+            <input class="nt-titulo" id="nt-titulo" placeholder="Título da nota" maxlength="150" aria-label="Nome da nota">
+            <div class="nt-ferr" role="toolbar" aria-label="Formatação do texto">
+              ${FERRAMENTAS.map((f) => (f.sep
+                ? '<span class="nt-sep"></span>'
+                : `<button type="button" class="nt-fb" data-cmd="${f.cmd}" title="${f.nome}" aria-label="${f.nome}"${f.estado ? ' aria-pressed="false"' : ''}>${ICO[f.icone]}</button>`)).join('')}
+            </div>
           </div>
           <div class="nt-texto" id="nt-texto" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="Digite a sua nota aqui" aria-label="Conteúdo da nota"></div>
         </div>

@@ -89,39 +89,48 @@ function montarLayout(ativa) {
 
 function abrirSobre() {
   fecharSobre();
-  const item = (rotulo, valor) => `<div class="sb-it"><span>${rotulo}</span><b>${esc(valor)}</b></div>`;
+  const sigla = (t) => (/\(([^)]+)\)/.exec(t) || [])[1] || t;
+  const nome = (t) => t.replace(/\s*\([^)]*\)/, '');
+  const coluna = (rotulo, valor, visual) => `
+    <div class="sb-col">
+      <div class="sb-logo">${visual}</div>
+      <b>${rotulo}</b>
+      <span>${esc(valor)}</span>
+    </div>`;
 
   document.body.insertAdjacentHTML('beforeend', `
     <div class="ov" id="sobre-nos">
       <div class="mo sb" role="dialog" aria-modal="true" aria-labelledby="sobre-titulo">
-        <div class="sb-topo">
-          <span class="lg">${icone('grad')}</span>
-          <div>
-            <h3 id="sobre-titulo">Sobre nós</h3>
-            <p class="sub">Conheça o projeto e quem o desenvolveu.</p>
-          </div>
-          <button type="button" class="sb-x" id="sobre-fechar" title="Fechar" aria-label="Fechar">${icone('x')}</button>
+        <span class="sb-canto sb-canto-a" aria-hidden="true"></span>
+        <span class="sb-canto sb-canto-b" aria-hidden="true"></span>
+        <button type="button" class="sb-x" id="sobre-fechar" title="Fechar" aria-label="Fechar">${icone('x')}</button>
+
+        <h3 id="sobre-titulo">Sobre nós</h3>
+
+        <div class="sb-inst">
+          ${coluna('Faculdade', sigla(SOBRE.faculdade), `<img src="/assets/icet.png" alt="Logo do ${esc(nome(SOBRE.faculdade))}">`)}
+          ${coluna('Instituição', sigla(SOBRE.instituicao), `<img src="/assets/ufam.png" alt="Brasão da ${esc(nome(SOBRE.instituicao))}">`)}
         </div>
-        <div class="sb-lista">
-          ${item('Projeto', SOBRE.projeto)}
-          ${item('Instituição de ensino', SOBRE.instituicao)}
-          ${item('Faculdade', SOBRE.faculdade)}
-          ${item('Curso', SOBRE.curso)}
+
+        <div class="sb-marca">
+          <div class="sb-nome"><span class="sb-chapeu">${icone('grad')}</span>${esc(SOBRE.projeto)}</div>
+          <p>Organização acadêmica em um só lugar.</p>
         </div>
+
         <div class="sb-devs">
-          <span>Alunas desenvolvedoras</span>
-          <ul>${SOBRE.desenvolvedoras.map((n) => `<li>${icone('user')}${esc(n)}</li>`).join('')}</ul>
+          <b>Desenvolvido por</b>
+          <ul>${SOBRE.desenvolvedoras.map((n) => `<li><span class="sb-av">${icone('user')}</span>${esc(n)}</li>`).join('')}</ul>
         </div>
-        <div class="acts"><button type="button" class="btn" id="sobre-ok">Fechar</button></div>
+
+        <p class="sb-rodape">Projeto acadêmico • ${esc(SOBRE.curso)} • ${esc(sigla(SOBRE.instituicao))}</p>
       </div>
     </div>`);
 
   const ov = document.getElementById('sobre-nos');
   ov.onclick = (e) => { if (e.target === ov) fecharSobre(); };
   document.getElementById('sobre-fechar').onclick = fecharSobre;
-  document.getElementById('sobre-ok').onclick = fecharSobre;
   document.addEventListener('keydown', escSobre);
-  document.getElementById('sobre-ok').focus();
+  document.getElementById('sobre-fechar').focus();
 }
 
 function escSobre(e) {
