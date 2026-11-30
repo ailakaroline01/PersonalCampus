@@ -50,6 +50,13 @@ organizar atividades que acontecem fora do período regular de aulas.
 - Acesso rápido às funcionalidades principais.
 - Apresentação de informações relevantes para o planejamento da rotina.
 
+### Bloco de notas
+- Exibição de todas as notas criadas pelo usuário.
+- Pode vincular com a disciplina ou não.
+- Pode salvar, salvar e exportar com PDF; cancelar edição e criação.
+- Pode excluir ou editar.
+- Escolher a cor que deseja.
+
 ## ⚙️ Tecnologias utilizadas
 
 | Tecnologia | Aplicação |
@@ -118,6 +125,8 @@ Crie um banco de dados vazio pelo **pgAdmin** ou via terminal (`psql`):
 psql -U postgres -c "CREATE DATABASE personalcampus;"
 ```
 
+Caso não funcione, ajuste o path de Variaveis do Sistema em Ambiente de Variáveis.
+
 ### 3. Configurar as variáveis de ambiente
 
 Na primeira execução do script, o arquivo `backend/.env` será gerado automaticamente a partir de `backend/.env.example` (ou crie manualmente copiando o arquivo).
@@ -151,6 +160,10 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 chmod +x setup.sh
 ./setup.sh
 ```
+
+Após instalar as dependências, você deve só realizar a conexão com o banco de dados:
+<img width="800" alt="image" src="https://github.com/user-attachments/assets/601344af-be01-4c0d-942c-6ce447d55e14" />
+
 
 > **Nota:** O script instala as dependências do `backend`, aplica automaticamente o `schema.sql` no PostgreSQL (caso o `psql` esteja disponível no terminal) e inicia o servidor.
 > Caso o `psql` não esteja no PATH do sistema, você pode aplicar o schema manualmente pela raiz do projeto:
