@@ -96,7 +96,8 @@ PersonalCampus/
 │
 ├── .gitignore                # Arquivos e pastas ignorados pelo Git
 ├── README.md                 # Documentação principal do projeto
-└── setup.sh                  # Script de automação e configuração inicial
+├── setup.ps1                 # Script de automação e configuração inicial para windows
+└── setup.sh                  # Script de automação e configuração inicial para linux
 ```
 
 ## ⚡ Como executar o código
