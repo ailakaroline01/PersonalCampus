@@ -181,4 +181,5 @@ Com o backend em execução:
 
 ### Devs responsáveis:
 Aila Karoline Santana Moreira<br>
-Heloíse Vitória Cruz Brito
+Heloíse Vitória Cruz Brito<br>
+Karen Vitória Rodrigues Pereira
