@@ -61,15 +61,19 @@ organizar atividades que acontecem fora do período regular de aulas.
 
 | Tecnologia | Aplicação |
 | :--- | :--- |
-| HTML | Estruturação semântica das páginas |
-| CSS3 | Estilização e responsividade da interface |
-| Bootstrap | Utilização de componentes e recursos visuais para agilizar o desenvolvimento |
-| JavaScript | Implementação das interações e funcionalidades do frontend |
-| Node.js | Ambiente de execução do backend |
-| Express.js | Criação e gerenciamento das rotas da API |
-| PostgreSQL | Armazenamento e gerenciamento dos dados relacionais |
-| Thunder Client | Testes e validação das rotas da API |
-| Git e Github | Controle de versão e gerenciamento do código-fonte |
+| **HTML5** | Estruturação semântica das páginas |
+| **CSS3** | Estilização, layout com Grid e Flexbox e responsividade |
+| **JavaScript** | Interações, renderização dinâmica e consumo da API no navegador |
+| **jsPDF** | Exportação das notas em PDF diretamente no navegador |
+| **Google Fonts (Inter)** | Tipografia da interface |
+| **Node.js** | Ambiente de execução do servidor |
+| **Express.js** | Criação das rotas e dos middlewares da API |
+| **PostgreSQL e módulo pg** | Armazenamento relacional e acesso ao banco |
+| **bcryptjs** | Criptografia das senhas |
+| **JSON Web Token (jsonwebtoken)** | Autenticação das sessões |
+| **dotenv** | Gerenciamento das variáveis de ambiente |
+| **Thunder Client** | Testes e validação das rotas da API |
+| **Git e Github** | Controle de versão e hospedagem do código-fonte |
 
 ## 🗂️ Organização do repositório
 ```text
